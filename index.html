@@ -22,11 +22,39 @@
       --text: #f3f0ff;
       --muted: #b4acd6;
       --line: #2e2650;
+      /* nav 반투명 배경 (테마별로 교체) */
+      --nav-bg: rgba(14, 11, 26, 0.72);
+      /* 배경 그라데이션 세기 (라이트에서 약하게) */
+      --glow-violet: rgba(124, 58, 237, 0.30);
+      --glow-yellow: rgba(250, 204, 21, 0.12);
+    }
+
+    /* ===== 라이트 테마 ===== */
+    html[data-theme="light"] {
+      --violet: #6d28d9;
+      --violet-soft: #7c3aed;
+      --violet-deep: #4c1d95;
+      --yellow: #b7791f;        /* 밝은 배경에서 읽히도록 진한 황금색 */
+      --yellow-soft: #d69e2e;
+      --bg: #f6f4fb;
+      --bg-alt: #ffffff;
+      --card: #ffffff;
+      --card-hi: #f0ecfa;
+      --text: #1f1a2e;
+      --muted: #5c5570;
+      --line: #e3ddf2;
+      --nav-bg: rgba(246, 244, 251, 0.82);
+      --glow-violet: rgba(124, 58, 237, 0.12);
+      --glow-yellow: rgba(183, 121, 31, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    /* 글씨 크기 단계: 작게 / 보통 / 크게 (루트 기준, rem·clamp가 따라옴) */
+    html { scroll-behavior: smooth; font-size: 100%; }
+    html[data-font="small"]  { font-size: 93.75%; }
+    html[data-font="normal"] { font-size: 100%; }
+    html[data-font="large"]  { font-size: 112.5%; }
 
     /* ===== Scroll reveal (아래에서 흐릿하게 올라오는 효과) ===== */
     .reveal {
@@ -53,12 +81,13 @@
     body {
       font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
       background:
-        radial-gradient(1100px 620px at 12% -8%, rgba(124, 58, 237, 0.30), transparent 60%),
-        radial-gradient(900px 540px at 108% 8%, rgba(250, 204, 21, 0.12), transparent 55%),
+        radial-gradient(1100px 620px at 12% -8%, var(--glow-violet), transparent 60%),
+        radial-gradient(900px 540px at 108% 8%, var(--glow-yellow), transparent 55%),
         var(--bg);
       color: var(--text);
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     a { color: inherit; }
@@ -84,7 +113,7 @@
       gap: 6px;
       flex-wrap: wrap;
       padding: 14px 18px;
-      background: rgba(14, 11, 26, 0.72);
+      background: var(--nav-bg);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
@@ -109,6 +138,41 @@
     }
     nav a.link:hover { color: var(--text); background: var(--card-hi); }
     nav a.link.active { color: var(--yellow); background: rgba(250,204,21,0.12); }
+
+    /* ===== 화면 설정 컨트롤 (테마 토글 + 글씨 크기) ===== */
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+    }
+    .vc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: color 0.18s, background 0.18s, border-color 0.18s;
+    }
+    .vc-btn:hover { color: var(--text); border-color: var(--violet-soft); }
+    /* 현재 선택된 글씨 크기 버튼 강조 */
+    .vc-btn.is-active {
+      color: var(--violet-soft);
+      border-color: var(--violet-soft);
+      background: var(--card-hi);
+    }
+    .vc-sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
+    .vc-font-s { font-size: 0.72rem; }
+    .vc-font-m { font-size: 0.9rem; }
+    .vc-font-l { font-size: 1.05rem; }
 
     /* ===== Layout helpers ===== */
     section {
@@ -494,6 +558,14 @@
     <a class="link" href="#goals">Goals</a>
     <a class="link" href="#contact">Contact</a>
     <a class="link" href="#guestbook">Guestbook</a>
+
+    <div class="view-controls" role="group" aria-label="화면 설정">
+      <button type="button" class="vc-btn" id="themeToggle" aria-label="밝은/어두운 테마 전환" title="테마 전환">🌙</button>
+      <span class="vc-sep" aria-hidden="true"></span>
+      <button type="button" class="vc-btn vc-font-s" data-font="small" aria-label="글씨 작게" title="글씨 작게">가</button>
+      <button type="button" class="vc-btn vc-font-m" data-font="normal" aria-label="글씨 보통" title="글씨 보통">가</button>
+      <button type="button" class="vc-btn vc-font-l" data-font="large" aria-label="글씨 크게" title="글씨 크게">가</button>
+    </div>
   </nav>
 
   <!-- ===== Hero ===== -->
@@ -798,6 +870,65 @@
           }
         });
       });
+
+      // ===== 화면 설정: 테마 토글 + 글씨 크기 (localStorage 저장) =====
+      (function () {
+        const root = document.documentElement;
+        const themeBtn = document.getElementById("themeToggle");
+        const fontBtns = Array.from(document.querySelectorAll(".vc-btn[data-font]"));
+
+        // 테마 적용: 버튼 아이콘을 "다음에 바뀔 상태"로 안내
+        function applyTheme(theme) {
+          if (theme === "light") root.setAttribute("data-theme", "light");
+          else root.removeAttribute("data-theme"); // 기본(다크)
+          if (themeBtn) {
+            themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
+            themeBtn.setAttribute(
+              "aria-label",
+              theme === "light" ? "어두운 테마로 전환" : "밝은 테마로 전환"
+            );
+          }
+        }
+
+        // 글씨 크기 적용 + 활성 버튼 표시
+        function applyFont(size) {
+          const s = ["small", "normal", "large"].includes(size) ? size : "normal";
+          root.setAttribute("data-font", s);
+          fontBtns.forEach((b) =>
+            b.classList.toggle("is-active", b.getAttribute("data-font") === s)
+          );
+        }
+
+        // 초기값: 저장값 우선, 없으면 테마는 OS 설정 참고, 글씨는 보통
+        let savedTheme = null, savedFont = null;
+        try {
+          savedTheme = localStorage.getItem("pref-theme");
+          savedFont = localStorage.getItem("pref-font");
+        } catch (_e) {}
+
+        const prefersLight =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: light)").matches;
+        applyTheme(savedTheme || (prefersLight ? "light" : "dark"));
+        applyFont(savedFont || "normal");
+
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            const next =
+              root.getAttribute("data-theme") === "light" ? "dark" : "light";
+            applyTheme(next);
+            try { localStorage.setItem("pref-theme", next); } catch (_e) {}
+          });
+        }
+
+        fontBtns.forEach((b) => {
+          b.addEventListener("click", () => {
+            const size = b.getAttribute("data-font");
+            applyFont(size);
+            try { localStorage.setItem("pref-font", size); } catch (_e) {}
+          });
+        });
+      })();
 
       // 다른 스크립트(방명록)에서 토스트를 쓸 수 있게 노출
       window.__showToast = showToast;
