@@ -8,7 +8,25 @@
   <link rel="stylesheet" as="style" crossorigin
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
+  <!-- 제목용 폰트: 세방고딕 2.0 (저장소에 직접 포함, OFL 수준 상업용 무료) -->
   <style>
+    @font-face {
+      font-family: "SebangGothic";
+      src: url("fonts/SebangGothic-Regular.woff2") format("woff2"),
+           url("fonts/SebangGothic-Regular.woff") format("woff");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "SebangGothic";
+      src: url("fonts/SebangGothic-Bold.woff2") format("woff2"),
+           url("fonts/SebangGothic-Bold.woff") format("woff");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --violet: #7c3aed;
       --violet-soft: #a78bfa;
@@ -27,6 +45,9 @@
       /* 배경 그라데이션 세기 (라이트에서 약하게) */
       --glow-violet: rgba(124, 58, 237, 0.30);
       --glow-yellow: rgba(250, 204, 21, 0.12);
+      /* 본문용 / 제목용 글꼴 */
+      --font-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-display: "SebangGothic", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
     }
 
     /* ===== 라이트 테마 ===== */
@@ -50,11 +71,11 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* 글씨 크기 단계: 작게 / 보통 / 크게 (루트 기준, rem·clamp가 따라옴) */
+    /* 글씨 크기 단계: 기본 / 크게 / 아주 크게 (루트 기준, rem·clamp가 따라옴) */
     html { scroll-behavior: smooth; font-size: 100%; }
-    html[data-font="small"]  { font-size: 93.75%; }
     html[data-font="normal"] { font-size: 100%; }
-    html[data-font="large"]  { font-size: 112.5%; }
+    html[data-font="large"]  { font-size: 115%; }
+    html[data-font="xlarge"] { font-size: 135%; }
 
     /* ===== Scroll reveal (아래에서 흐릿하게 올라오는 효과) ===== */
     .reveal {
@@ -79,7 +100,7 @@
     }
 
     body {
-      font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-family: var(--font-body);
       background:
         radial-gradient(1100px 620px at 12% -8%, var(--glow-violet), transparent 60%),
         radial-gradient(900px 540px at 108% 8%, var(--glow-yellow), transparent 55%),
@@ -89,6 +110,16 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
+
+    /* 제목·강조용 글꼴 적용 (세방고딕 2.0) */
+    .hero h1, h2, .proj h3, .goal-card h3, .chip-card h3,
+    .tl-title, nav .brand, .p-title {
+      font-family: var(--font-display);
+    }
+    /* 제목 두께: 대부분 Regular(400), 섹션 제목(h2)만 Bold(700) */
+    .hero h1, .proj h3, .goal-card h3, .chip-card h3,
+    .tl-title, nav .brand, .p-title { font-weight: 400; }
+    h2 { font-weight: 700; }
 
     a { color: inherit; }
 
@@ -170,9 +201,18 @@
       background: var(--card-hi);
     }
     .vc-sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
-    .vc-font-s { font-size: 0.72rem; }
     .vc-font-m { font-size: 0.9rem; }
     .vc-font-l { font-size: 1.05rem; }
+    .vc-font-xl { font-size: 1.2rem; }
+    /* 현재 글씨 배율 표시 (예: 100%) */
+    .vc-scale {
+      min-width: 42px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
 
     /* ===== Layout helpers ===== */
     section {
@@ -260,6 +300,8 @@
       background: linear-gradient(90deg, var(--yellow), #f59e0b);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    /* "경영"(g2)과 "IT"(g1)만 굵게 강조 */
+    .hero h1 .g1, .hero h1 .g2 { font-weight: 700; }
     .hero p.lead { font-size: 1.15rem; color: var(--muted); max-width: 600px; margin-bottom: 30px; }
     .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn {
@@ -562,9 +604,10 @@
     <div class="view-controls" role="group" aria-label="화면 설정">
       <button type="button" class="vc-btn" id="themeToggle" aria-label="밝은/어두운 테마 전환" title="테마 전환">🌙</button>
       <span class="vc-sep" aria-hidden="true"></span>
-      <button type="button" class="vc-btn vc-font-s" data-font="small" aria-label="글씨 작게" title="글씨 작게">가</button>
-      <button type="button" class="vc-btn vc-font-m" data-font="normal" aria-label="글씨 보통" title="글씨 보통">가</button>
-      <button type="button" class="vc-btn vc-font-l" data-font="large" aria-label="글씨 크게" title="글씨 크게">가</button>
+      <button type="button" class="vc-btn vc-font-m" data-font="normal" aria-label="글씨 기본 크기" title="기본">가</button>
+      <button type="button" class="vc-btn vc-font-l" data-font="large" aria-label="글씨 크게" title="크게">가</button>
+      <button type="button" class="vc-btn vc-font-xl" data-font="xlarge" aria-label="글씨 아주 크게" title="아주 크게">가</button>
+      <span class="vc-scale" id="fontScale" aria-live="polite" title="현재 글씨 배율">100%</span>
     </div>
   </nav>
 
@@ -876,6 +919,9 @@
         const root = document.documentElement;
         const themeBtn = document.getElementById("themeToggle");
         const fontBtns = Array.from(document.querySelectorAll(".vc-btn[data-font]"));
+        const scaleEl = document.getElementById("fontScale");
+        // 단계별 배율(%) — CSS의 html[data-font=...] 값과 일치시킴
+        const FONT_PERCENT = { normal: 100, large: 115, xlarge: 135 };
 
         // 테마 적용: 버튼 아이콘을 "다음에 바뀔 상태"로 안내
         function applyTheme(theme) {
@@ -890,13 +936,15 @@
           }
         }
 
-        // 글씨 크기 적용 + 활성 버튼 표시
+        // 글씨 크기 적용 + 활성 버튼 표시 + 배율(%) 표시
         function applyFont(size) {
-          const s = ["small", "normal", "large"].includes(size) ? size : "normal";
+          // 이전 버전의 "small" 저장값은 기본(normal)으로 처리
+          const s = ["normal", "large", "xlarge"].includes(size) ? size : "normal";
           root.setAttribute("data-font", s);
           fontBtns.forEach((b) =>
             b.classList.toggle("is-active", b.getAttribute("data-font") === s)
           );
+          if (scaleEl) scaleEl.textContent = (FONT_PERCENT[s] || 100) + "%";
         }
 
         // 초기값: 저장값 우선, 없으면 테마는 OS 설정 참고, 글씨는 보통
